@@ -3,7 +3,7 @@
 // Strategy: low-variance trend following sized for MPPM(gamma=10). Total
 // equity exposure is capped at 40% of the paper account, split across
 // SPY/QQQ/AAPL/NVDA. Each name's target weight scales with its fast/slow
-// EMA spread sampled from Stooq's public quotes; rebalancing happens only
+// EMA spread sampled from Yahoo Finance public quotes; rebalancing happens only
 // outside a drift band, a few times per session at most. Orders are only
 // attempted while the NYSE regular session is open (14:30-21:00 UTC,
 // Mon-Fri); the venue refuses orders outside it anyway.
@@ -20,10 +20,10 @@ const STATE_FILE = process.env.BOT_STATE ?? new URL('./state.json', import.meta.
 const TICK_MS = Number(process.env.TICK_MS ?? 15 * 60 * 1000);
 
 const SYMBOLS = [
-  { symbol: 'SPY', stooq: 'spy.us', cap: 0.16 },
-  { symbol: 'QQQ', stooq: 'qqq.us', cap: 0.12 },
-  { symbol: 'AAPL', stooq: 'aapl.us', cap: 0.06 },
-  { symbol: 'NVDA', stooq: 'nvda.us', cap: 0.06 },
+  { symbol: 'SPY', cap: 0.16 },
+  { symbol: 'QQQ', cap: 0.12 },
+  { symbol: 'AAPL', cap: 0.06 },
+  { symbol: 'NVDA', cap: 0.06 },
 ];
 const MAX_EXPOSURE = 0.4;
 const DRIFT_BAND = 0.0004;
@@ -65,13 +65,15 @@ async function api(path, options = {}) {
   return body;
 }
 
-async function quote(stooqSymbol) {
-  const url = `https://stooq.com/q/l/?s=${stooqSymbol}&f=sd2t2ohlcv&h&e=csv`;
-  const res = await fetch(url, { headers: { 'User-Agent': 'batam-equities-bot' } });
-  if (!res.ok) throw new Error(`stooq ${stooqSymbol} -> ${res.status}`);
-  const lines = (await res.text()).trim().split('\n');
-  const close = Number(lines[1]?.split(',')[6]);
-  if (!Number.isFinite(close) || close <= 0) throw new Error(`stooq ${stooqSymbol} bad quote`);
+async function quote(symbol) {
+  // Stooq's public CSV endpoint started returning 404 / bot checks, so quotes
+  // come from Yahoo Finance's public chart API (regularMarketPrice).
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?interval=1m&range=1d`;
+  const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 batam-equities-bot' } });
+  if (!res.ok) throw new Error(`yahoo ${symbol} -> ${res.status}`);
+  const data = await res.json();
+  const close = Number(data?.chart?.result?.[0]?.meta?.regularMarketPrice);
+  if (!Number.isFinite(close) || close <= 0) throw new Error(`yahoo ${symbol} bad quote`);
   return close;
 }
 
@@ -132,7 +134,7 @@ async function tick(state) {
   let plannedExposure = 0;
   const plans = [];
   for (const cfg of SYMBOLS) {
-    const price = await quote(cfg.stooq);
+    const price = await quote(cfg.symbol);
     const ema = updateEma(state, cfg.symbol, price);
     const score = trendScore(ema, price);
     const targetWeight = cfg.cap * Math.max(0.05, 0.5 + 0.5 * score);
