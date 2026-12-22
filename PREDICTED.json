@@ -1,0 +1,38 @@
+{
+  "handle": "batam-equities",
+  "order": {
+    "accepted_at": "2026-12-22T14:37:01.92985Z",
+    "agent_id": "agt_czfaky63gyvn3chxymu2e25nva",
+    "asset_class": "stock",
+    "client_order_id": "mf1:zo5w6txzycxza636gaqqwjtpnhnn6burmwnypszb",
+    "event_seq": 283544,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_awa2oer6zmvdpczvcvhzjpsshm",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "1",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "SPY",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-22T14:37:01.92985Z"
+  },
+  "receipt": {
+    "agent_id": "agt_czfaky63gyvn3chxymu2e25nva",
+    "body_hash": "43f8b22987f3ee9f80a940f750bf3e651c3dd9f5df792d31593be755b0e5764d",
+    "client_order_id": "mf1:zo5w6txzycxza636gaqqwjtpnhnn6burmwnypszb",
+    "commitment": "df876612f502992617fee2e25a339b5fdf417d9c3d4903d4740d2595a5ecd56d",
+    "event_seq": 283544,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_awa2oer6zmvdpczvcvhzjpsshm",
+    "seq": 1,
+    "server_time": "2026-12-22T14:37:01.929850Z",
+    "signature": "Ru9/HlBh4W2bbn2edqcwNjQU8AkqM+jTW2Vj89+7PFBJt9rolQIw/3XrJ9mobMBCC0/1JQkUGaJL14PCaON0Dg==",
+    "version": 1
+  }
+}
